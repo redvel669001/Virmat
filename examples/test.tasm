@@ -1,0 +1,61 @@
+// registers: 132455;
+// registers: 16;
+registers: 132;
+// stack_pointer: 18465789;
+stack_pointer: 18;
+// stack_pointer: 8;
+stack: 1024;
+
+sandbox: false;
+compression: false;
+assertions: true;
+validation: true;
+
+// input_names: 0..=7;
+input_names: [0, 1, 2, 3, 4, 5, 6, 7];
+// output_names: 0..=7;
+output_names: [0, 1, 2, 3, 4, 5, 6, 7];
+// syscall_names: 0..=7;
+syscall_names: [0, 1, 2, 3, 4, 5, 6, 7];
+
+entry: main; // this is the entry
+label: main; /* this is making `main` into a label */
+push(10); /*
+          this is pushing
+          and this is a multiline comment
+          */
+push(20);
+pop(rqw0); // this is popping
+pop(rqw1);
+add(rqw1, rqw1, 10); /* this is adding */
+sub(rqw0, rqw0, 10);
+add(rqw1, rqw1, rqw1);
+add(rdw1_1, rdw1_1, 10);
+sub(rdw0_0, rdw0_0, 10);
+nop();
+mov(rdw2_0, 34); /* /* this is mov */ */
+mov(rdw5_1, rdw2_0); // // this is also mov
+cmp(rqw3, 1); /* */ // cmp
+mov_equal(rqw3, 64); /* // mov_equal */
+mov(u64 [foo], 16); // /* mov
+push(u64 [foo]); // push
+push(foo); // not pop
+
+label: another_function;
+
+memory(read, write): {
+  foo: u8, 8;
+  bar: u16, 8;
+  baz: u32, 32;
+  // foo: u16, 8;
+}
+
+memory(read, write): {
+//   b0r: u8, 5: "test
+// ";
+//   b0z: u32, 2: "hihi :3
+// ";
+  f001: u64, 100;
+}
+
+

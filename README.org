@@ -1,0 +1,15 @@
+#+author: RedVel
+#+name: README
+#+description: Some details about this repo.
+
+* Build
+TBD
+
+* How to Use
+TBD
+
+* About Virmat
+Virmat is an attempt at a slightly fancy virtual machine.
+
+* Goals
+TBD

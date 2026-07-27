@@ -1,0 +1,48 @@
+const COUNT: 200;
+const BUFFER_MAX: 199;
+const WRITE_SYSCALL: 1;
+const ALLOC_SYSCALL: 2;
+const FREE_SYSCALL: 4;
+const EXIT_SYSCALL: 5;
+const GET_STDOUT: 7;
+
+registers: 16;
+stack_pointer: 15;
+stack: 1024;
+
+sandbox: false;
+compression: false;
+assertions: false;
+validation: true;
+
+input_names: [0, 1, 2, 3, 4, 5, 6, 7];
+output_names: [0, 1, 2, 3, 4, 5, 6, 7];
+syscall_names: [0, 1, 2, 3, 4, 5, 6, 7];
+
+entry: main;
+
+label: main;
+mov(rqw0, ALLOC_SYSCALL);
+mov(rqw1, COUNT);
+syscall();
+mov(rqw1, rqw0);
+mov(rqw2, 1);
+add(rqw4, rqw0, BUFFER_MAX);
+label: loop;
+mov(u8 [rqw0], 48);
+add(rqw0, rqw0, 1);
+cmp(rqw0, rqw4);
+jmp_less(loop);
+mov(u8 [rqw0], 10);
+mov(rqw0, GET_STDOUT);
+syscall();
+mov(rqw4, rqw0);
+mov(rqw0, WRITE_SYSCALL);
+mov(rqw2, COUNT);
+mov(rqw3, 1);
+syscall();
+mov(rqw0, FREE_SYSCALL);
+syscall();
+mov(rqw0, EXIT_SYSCALL);
+mov(rqw1, 0);
+syscall();

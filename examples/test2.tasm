@@ -1,0 +1,145 @@
+const VIRMAT_SYSCALL_STDOUT_GET: 7;
+const VIRMAT_SYSCLL_WRITE: 1;
+
+registers: 16;
+stack_pointer: 15;
+stack: 1024;
+
+sandbox: false;
+compression: false;
+assertions: true;
+validation: true;
+
+input_names: [0, 1, 2, 3, 4, 5, 6, 7];
+output_names: [0, 1, 2, 3, 4, 5, 6, 7];
+syscall_names: [0, 1, 2, 3, 4, 5, 6, 7];
+
+entry: main;
+label: main;
+
+mov(rqw0, 0);
+mov(rqw1, hello);
+label: loop;
+mov(u8 [rqw1], u8 [rqw1], rb0_0);
+add(u8 [rqw1], u8 [rqw1], 48);
+push(u64 [rqw1]);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], 44);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], 32);
+add(rqw0, rqw0, 1);
+add(rqw1, rqw1, 1);
+cmp(rqw0, 10);
+jmp_less(loop);
+
+mov(u8 [rqw1], 10);
+
+mov(rqw2, 1);
+label: loop2;
+mov(rqw0, 0);
+label: loop3;
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], rb2_0);
+add(u8 [rqw1], u8 [rqw1], 48);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], rb0_0);
+add(u8 [rqw1], u8 [rqw1], 48);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], 44);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], 32);
+add(rqw0, rqw0, 1);
+add(rqw1, rqw1, 1);
+cmp(rqw0, 10);
+jmp_less(loop3);
+add(rqw2, rqw2, 1);
+cmp(rqw2, 10);
+jmp_less(loop2);
+
+mov(u8 [rqw1], 10);
+
+mov(rqw3, 1);
+label: loop4;
+mov(rqw2, 0);
+label: loop5;
+mov(rqw0, 0);
+label: loop6;
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], rb3_0);
+add(u8 [rqw1], u8 [rqw1], 48);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], rb2_0);
+add(u8 [rqw1], u8 [rqw1], 48);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], rb0_0);
+add(u8 [rqw1], u8 [rqw1], 48);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], 44);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], 32);
+add(rqw0, rqw0, 1);
+add(rqw1, rqw1, 1);
+cmp(rqw0, 10);
+jmp_less(loop6);
+add(rqw2, rqw2, 1);
+cmp(rqw2, 10);
+jmp_less(loop5);
+add(rqw3, rqw3, 1);
+cmp(rqw3, 10);
+jmp_less(loop4);
+
+mov(u8 [rqw1], 10);
+
+mov(rqw4, 1);
+label: loop7;
+mov(rqw3, 0);
+label: loop8;
+mov(rqw2, 0);
+label: loop9;
+mov(rqw0, 0);
+label: loop10;
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], rb4_0);
+add(u8 [rqw1], u8 [rqw1], 48);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], rb3_0);
+add(u8 [rqw1], u8 [rqw1], 48);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], rb2_0);
+add(u8 [rqw1], u8 [rqw1], 48);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], rb0_0);
+add(u8 [rqw1], u8 [rqw1], 48);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], 44);
+add(rqw1, rqw1, 1);
+add(u8 [rqw1], u8 [rqw1], 32);
+add(rqw0, rqw0, 1);
+add(rqw1, rqw1, 1);
+cmp(rqw0, 10);
+jmp_less(loop10);
+add(rqw2, rqw2, 1);
+cmp(rqw2, 10);
+jmp_less(loop9);
+add(rqw3, rqw3, 1);
+cmp(rqw3, 10);
+jmp_less(loop8);
+add(rqw4, rqw4, 1);
+cmp(rqw4, 10);
+jmp_less(loop7);
+
+mov(u8 [rqw1], u8 [rqw1], 10);
+
+mov(rqw0, VIRMAT_SYSCALL_STDOUT_GET);
+syscall();
+
+mov(rqw4, rqw0);
+mov(rqw0, VIRMAT_SYSCLL_WRITE);
+mov(rqw1, hello.first);
+mov(rqw2, hello.count);
+mov(rqw3, 1);
+syscall();
+
+memory(read, write): {
+  hello: u8, 100000;
+}

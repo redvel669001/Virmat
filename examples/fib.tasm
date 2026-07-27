@@ -1,0 +1,131 @@
+const fib_max: 94;
+
+const VIRMAT_SYSCLL_WRITE: 1;
+const VIRMAT_SYSCALL_STDOUT_GET: 7;
+
+registers: 16;
+stack_pointer: 15;
+stack: 1024;
+
+sandbox: false;
+compression: false;
+assertions: false;
+validation: true;
+
+input_names: [0, 1, 2, 3, 4, 5, 6, 7];
+output_names: [0, 1, 2, 3, 4, 5, 6, 7];
+syscall_names: [0, 1, 2, 3, 4, 5, 6, 7];
+
+memory(read, write): {
+  num: u8, 20;
+  // buffer: u8, 10000;
+  // buffer_count: u64, 1;
+}
+
+entry: main;
+
+// rqw0: number
+// returns read syscall's return value through rqw0
+// pushes registers for internal use, and pops before returning
+// uses rqw1 to iterate over [num], uses rqw2 for current digit
+// uses rqw3 for buffer size
+label: print_num;
+push(rqw1);
+push(rqw2);
+push(rqw3);
+mov(rqw1, num.last);
+mov(rqw3, 0);
+label: print_num_loop;
+mod(rqw2, rqw0, 10);
+add(rqw2, rqw2, '0');
+div(rqw0, rqw0, 10);
+sub(rqw1, rqw1, 1);
+add(rqw3, rqw3, 1);
+mov(u8 [rqw1], rb2_0);
+cmp(rqw0, 0);
+jmp_not_equal(print_num_loop);
+
+mov(rqw0, VIRMAT_SYSCALL_STDOUT_GET);
+syscall();
+
+push(rqw4);
+mov(rqw4, rqw0);
+mov(rqw0, VIRMAT_SYSCLL_WRITE);
+mov(rqw2, rqw3);
+mov(rqw3, 1);
+syscall();
+
+mov(rqw0, VIRMAT_SYSCLL_WRITE);
+mov(u8 [rqw1], '\n');
+mov(rqw2, 1);
+syscall();
+
+// mov(rqw0, 1);
+// mov(rqw1, 1);
+// // rqw2 points at num properly
+// // rqw3 already has the proper buffer size
+// syscall();
+
+// mov(rqw0, 1);
+// mov(rqw1, 1);
+// mov(u8 [rqw2], '\n');
+// // rqw2 points at num properly
+// mov(rqw3, 1);
+// syscall();
+
+pop(rqw4);
+pop(rqw3);
+pop(rqw2);
+pop(rqw1);
+ret();
+
+// rqw0: index
+// returns fib at rqw0
+// pushes rqw1, rqw2, rqw3, rqw4 and pops before returning
+// rqw1 acts as a first fib, rqw2 acts a second fib
+// rqw3 acts as the index, and rqw4 acts as the counter
+label: fib;
+push(rqw1);
+push(rqw2);
+mov(rqw1, 0); // a
+mov(rqw2, 1); // b
+cmp(rqw0, 0);
+pop_equal(rqw2);
+pop_equal(rqw1);
+ret_equal();
+cmp(rqw0, 2);
+mov_less(rqw0, rqw2);
+pop_less(rqw2);
+pop_less(rqw1);
+ret_less();
+push(rqw3);
+mov(rqw3, rqw0); // index
+label: fib_loop;
+add(rqw0, rqw1, rqw2);
+mov(rqw1, rqw2);
+mov(rqw2, rqw0);
+sub(rqw3, rqw3, 1);
+cmp(rqw3, 1);
+jmp_greater(fib_loop);
+pop(rqw3);
+pop(rqw2);
+pop(rqw1);
+ret();
+
+label: main;
+mov(rqw1, 0);    // fib index
+label: main_loop;
+mov(rqw0, rqw1); // mov index to rqw0
+call(fib);       // call fib to mov fib at index to rqw0
+call(print_num); // call print_num to print rqw0
+add(rqw1, rqw1, 1);    // increment index
+cmp(rqw1, fib_max);
+jmp_less(main_loop);
+
+// mov(rqw0, 1);
+// mov(rqw1, 1);
+// mov(rqw2, buffer.first);
+// mov(rqw3, u64 [buffer_count]);
+// syscall();
+
+

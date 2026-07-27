@@ -1,0 +1,82 @@
+const VIRMAT_SYSCLL_WRITE: 1;
+const VIRMAT_SYSCALL_STDOUT_GET: 7;
+
+registers: 16;
+stack_pointer: 15;
+stack: 1024;
+
+sandbox: false;
+compression: false;
+assertions: true;
+validation: true;
+
+input_names: [0, 1, 2, 3, 4, 5, 6, 7];
+output_names: [0, 1, 2, 3, 4, 5, 6, 7];
+syscall_names: [0, 1, 2, 3, 4, 5, 6, 7];
+
+memory(read, write): {
+  hello: u8, 14;
+}
+
+entry: main;
+
+label: main;
+mov(rqw0, hello);
+mov(u8 [rqw0], 72); // 'H'
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 101); // 'e'
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 108); // 'l'
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 108); // 'l'
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 111); // 'o'
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 44); // ','
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 32); // ' '
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 119); // 'w'
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 111); // 'o'
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 114); // 'r'
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 108); // 'l'
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 100); // 'd'
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 33); // '!'
+add(rqw0, rqw0, 1);
+mov(u8 [rqw0], 10); // '\n'
+
+mov(rqw0, VIRMAT_SYSCALL_STDOUT_GET);
+syscall();
+
+mov(rqw4, rqw0);
+mov(rqw0, VIRMAT_SYSCLL_WRITE);
+mov(rqw1, hello.first);
+mov(rqw2, hello.count);
+mov(rqw3, 1);
+syscall();
+
+push(10);
+push(33);
+push(100);
+push(108);
+push(114);
+push(111);
+push(119);
+push(32);
+push(44);
+push(111);
+push(108);
+push(108);
+push(101);
+push(72);
+
+mov(rqw0, VIRMAT_SYSCLL_WRITE);
+mov(rqw1, rqw15);
+mov(rqw3, 8);
+syscall();
+

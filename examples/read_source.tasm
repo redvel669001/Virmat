@@ -1,0 +1,130 @@
+const BUFFER_MAX: 199;
+const READ_SYSCALL: 0;
+const WRITE_SYSCALL: 1;
+const ALLOC_SYSCALL: 2;
+const FREE_SYSCALL: 4;
+const EXIT_SYSCALL: 5;
+const VIRMAT_SYSCALL_STDIN_GET: 6;
+const VIRMAT_SYSCALL_STDOUT_GET: 7;
+const VIRMAT_SYSCALL_FILE_OPEN: 9;
+const VIRMAT_SYSCALL_FILE_CLOSE: 10;
+const VIRMAT_SYSCALL_FILE_SIZE_GET: 11;
+
+registers: 16;
+stack_pointer: 15;
+stack: 1024;
+
+sandbox: false;
+compression: false;
+assertions: false;
+validation: true;
+
+input_names: [0, 1, 2, 3, 4, 5, 6, 7];
+output_names: [0, 1, 2, 3, 4, 5, 6, 7];
+syscall_names: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+memory(read, write): {
+  file_name: u8, 6;
+  mode: u8, 3;
+}
+
+entry: main;
+
+label: main;
+// mov(rqw0, ALLOC_SYSCALL);
+// mov(rqw1, SIZE);
+// syscall();
+
+// push(rqw0); // push the pointer to not lose it
+
+mov(rqw1, rqw0);
+
+// mov(rqw0, VIRMAT_SYSCALL_STDIN_GET);
+// syscall();
+
+// Input: index, buffer, elements_count, element_size, file
+// mov(rqw4, rqw0);
+// mov(rqw0, READ_SYSCALL);
+// mov(rqw2, SIZE);
+// mov(rqw3, 1);
+// syscall();
+
+mov(rqw5, file_name.first);
+mov(u8 [rqw5], 'v');
+add(rqw5, rqw5, 1);
+mov(u8 [rqw5], 'm');
+add(rqw5, rqw5, 1);
+mov(u8 [rqw5], 't');
+add(rqw5, rqw5, 1);
+mov(u8 [rqw5], '.');
+add(rqw5, rqw5, 1);
+mov(u8 [rqw5], 'h');
+add(rqw5, rqw5, 1);
+mov(u8 [rqw5], 0);
+
+mov(rqw5, mode.first);
+mov(u8 [rqw5], 'r');
+add(rqw5, rqw5, 1);
+mov(u8 [rqw5], 'b');
+add(rqw5, rqw5, 1);
+mov(u8 [rqw5], 0);
+
+// const VIRMAT_SYSCALL_FILE_OPEN: 9;
+// const VIRMAT_SYSCALL_FILE_CLOSE: 10;
+
+mov(rqw0, VIRMAT_SYSCALL_FILE_OPEN);
+mov(rqw1, file_name.first);
+mov(rqw2, mode.first);
+syscall();
+
+// push(rqw0);
+mov(rqw5, rqw0); // file_handle is in rqw5
+
+// const VIRMAT_SYSCALL_FILE_SIZE_GET: 11;
+mov(rqw1, rqw0);
+mov(rqw0, VIRMAT_SYSCALL_FILE_SIZE_GET);
+syscall();
+
+mov(rqw1, rqw0);
+mov(rqw0, ALLOC_SYSCALL);
+syscall();
+
+// push(rqw0);
+mov(rqw6, rqw0); // buffer is in rqw6
+
+mov(rqw7, rqw1); // elements_count is in rqw7
+
+// Input: index, buffer, elements_count, element_size, file
+mov(rqw0, READ_SYSCALL);
+mov(rqw1, rqw6);
+mov(rqw2, rqw7);
+mov(rqw3, 1);
+mov(rqw4, rqw5);
+syscall();
+
+// pop(rqw1);
+mov(rqw0, VIRMAT_SYSCALL_STDOUT_GET);
+syscall();
+
+push(rqw0);
+
+mov(rqw0, WRITE_SYSCALL);
+mov(rqw1, rqw6);
+mov(rqw2, rqw7);
+mov(rqw3, 1);
+pop(rqw4);
+syscall();
+
+mov(rqw0, VIRMAT_SYSCALL_FILE_CLOSE);
+mov(rqw1, rqw5);
+syscall();
+
+mov(rqw5, 0);
+
+mov(rqw0, FREE_SYSCALL);
+mov(rqw1, rqw6);
+syscall();
+
+mov(rqw0, EXIT_SYSCALL);
+mov(rqw1, 0);
+syscall();
