@@ -78,6 +78,7 @@ enum {
   FLAG_REBUILD_REST,
   FLAG_DEBUG,
   FLAG_ANALYZE,
+  FLAG_SANITIZE_MEMORY,
   FLAG_PROFILE,
   FLAG_TEST,
   FLAG_HELP,
@@ -150,6 +151,17 @@ Flag analyze = {
   {0},                                                       /* default_value */
 };
 
+Flag sanitize_memory = {
+  "-sm",                                                     /* name_short    */
+  "--sanitize-memory",                                       /* name_long     */
+  "enable a memory sanitizer [-fsanitize=address].",         /* description   */
+  FLAG_TYPE_BOOL,                                            /* type          */
+  false,                                                     /* parsed        */
+  {0},                                                       /* pad           */
+  {0},                                                       /* value         */
+  {0},                                                       /* default_value */
+};
+
 Flag profile = {
   "-p",                                                      /* name_short    */
   "--profile",                                               /* name_long     */
@@ -190,6 +202,7 @@ Flag *flag_array[FLAGS_COUNT] = {
   &rebuild_rest,
   &debug,
   &analyze,
+  &sanitize_memory,
   &profile,
   &test,
   &help,
@@ -339,5 +352,6 @@ VMT_DEF bool compile(const char *source_path, const char *output_path, Cmd *cmd,
   if (fast.value.on) cmd_add(cmd, "-O3", NULL);
   if (debug.value.on) cmd_add(cmd, "-ggdb", NULL);
   if (analyze.value.on) cmd_add(cmd, "-fanalyzer", NULL);
+  if (sanitize_memory.value.on) cmd_add(cmd, "-fsanitize=address", NULL);
   return run_cmd(cmd, redirect, display);
 }
