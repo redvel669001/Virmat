@@ -71,7 +71,10 @@ VMT_DEF bool read_from_file(const char *path, String *buf) {
   fseek(f, 0, SEEK_SET);
   if (fread(buf->array, (u64) file_size, 1, f) == 0) {
     fprintf(stderr, "Error: Could not read file `%s`. Either was an error, or the file was empty.\n", path);
+    fclose(f);
+    return false;
   }
+
   buf->count = buf->reserved;
 
   fclose(f);
