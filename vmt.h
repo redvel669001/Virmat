@@ -266,13 +266,6 @@ typedef struct {
 darr_dynarr_make(VirmatMemorySegmentHeader, VirmatMemorySegmentHeaders);
 
 typedef enum {
-  /* VIRMAT_FLAG_LESS = 0, */
-  /* VIRMAT_FLAG_GREATER, */
-  /* VIRMAT_FLAG_EQUAL, */
-  /* VIRMAT_FLAG_PAD, */
-  /* VIRMAT_FLAG_EXIT, */
-  /* VIRMAT_FLAG_TYPE_COUNT */
-
   VIRMAT_FLAG_LESS = 1,
   VIRMAT_FLAG_GREATER = VIRMAT_FLAG_LESS << 1,
   VIRMAT_FLAG_EQUAL = VIRMAT_FLAG_GREATER << 1,
@@ -396,7 +389,6 @@ VMT_DEF u64 virmat_stack_end_get(const Virmat *virmat);
 
 VMT_DEF Register virmat_register_get(const Virmat *virmat, u16 register_name);
 VMT_DEF void virmat_register_set(Virmat *virmat, u16 register_name, Register reg);
-VMT_DEF u16 virmat_syscall_register_name_get(const Virmat *virmat, u8 index);
 VMT_DEF Register virmat_stack_pointer_get(const Virmat *virmat);
 VMT_DEF void virmat_stack_pointer_set(Virmat *virmat, Register reg);
 
@@ -1392,7 +1384,6 @@ VMT_DEF void virmat_instruction_run_syscall(Virmat *virmat) {
     */
     file_name = virmat_register_get(virmat, syscalls.input.start[1]);
     mode = virmat_register_get(virmat, syscalls.input.start[2]);
-    /* virmat->result.r64 = (u64) fopen((const char *) file_name.r64, (const char *) mode.r64); */
     file_pointer = fopen((const char *) file_name.r64, (const char *) mode.r64);
     virmat->result.r64 = (u64) file_pointer;
     break;
@@ -1430,7 +1421,6 @@ VMT_DEF void virmat_instruction_run_syscall(Virmat *virmat) {
 
 VMT_DEF bool virmat_flag_get(const Virmat *virmat, VirmatFlagType flag_type) {
   assert(flag_type < VIRMAT_FLAG_TYPE_COUNT && "unreachable");
-  /* return virmat->flags.r8.parts[flag_type]; */
   return virmat->flags.r64 & flag_type;
 }
 
@@ -1439,14 +1429,11 @@ VMT_DEF Register virmat_flags_register_get(const Virmat *virmat) {
 }
 
 VMT_DEF void virmat_flag_clear(Virmat *virmat) {
-  /* memset(&virmat->flags, 0, sizeof virmat->flags); */
   virmat->flags.r64 = 0;
 }
 
 VMT_DEF void virmat_flag_set(Virmat *virmat, VirmatFlagType flag_type) {
   assert(flag_type < VIRMAT_FLAG_TYPE_COUNT && "unreachable");
-  /* assert(flag_value < 2 && "flag can only be 1 bit"); */
-  /* virmat->flags.r8.parts[flag_type] = flag_value; */
   virmat->flags.r64 |= flag_type;
 }
 
@@ -1890,13 +1877,6 @@ VMT_DEF Register virmat_register_get(const Virmat *virmat, u16 register_name) {
 
 VMT_DEF void virmat_register_set(Virmat *virmat, u16 register_name, Register reg) {
   virmat->registers[register_name] = reg;
-}
-
-VMT_DEF u16 virmat_syscall_register_name_get(const Virmat *virmat, u8 index) {
-  assert(false && "unimplemented");
-  (void)virmat;
-  (void)index;
-  /* return virmat->program_header.registers_header.syscall_register_names[index]; */
 }
 
 VMT_DEF Register virmat_stack_pointer_get(const Virmat *virmat) {
