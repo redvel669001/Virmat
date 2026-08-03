@@ -60,6 +60,8 @@ VMT_DEF void print_elapsed_time(u64 start, u64 end, const char *subject);
 enum {
   FLAG_INPUT = 0,
   FLAG_OUTPUT,
+  FLAG_TASM,
+  FLAG_VIRMAT,
   FLAG_HELP,
   FLAGS_COUNT
 };
@@ -86,6 +88,28 @@ Flag output = {
   {0},                                                       /* default_value */
 };
 
+Flag time_tasm = {
+  "-tt",                                                     /* name_short    */
+  "--time-tasm",                                             /* name_long     */
+  "time the assembler (Tasm).",                              /* description   */
+  FLAG_TYPE_BOOL,                                            /* type          */
+  false,                                                     /* parsed        */
+  {0},                                                       /* pad           */
+  {0},                                                       /* value         */
+  {0},                                                       /* default_value */
+};
+
+Flag time_virmat = {
+  "-tv",                                                     /* name_short    */
+  "--time-virmat",                                           /* name_long     */
+  "time the virtual machine (Virmat).",                      /* description   */
+  FLAG_TYPE_BOOL,                                            /* type          */
+  false,                                                     /* parsed        */
+  {0},                                                       /* pad           */
+  {0},                                                       /* value         */
+  {0},                                                       /* default_value */
+};
+
 Flag help = {
   "-h",                                                      /* name_short    */
   "--help",                                                  /* name_long     */
@@ -100,6 +124,8 @@ Flag help = {
 Flag *flag_array[FLAGS_COUNT] = {
   &input,
   &output,
+  &time_tasm,
+  &time_virmat,
   &help
 };
 
@@ -113,17 +139,17 @@ int main(int argc, char **argv) {
   Args args;
   u64 start, end;
   i32 ret;
-  bool timer;
   const char *path;
-  path = "./test.vmt";
-  timer = false;
-  ret = 1;
+
   memset(&virmat, 0, sizeof virmat);
   memset(&args, 0, sizeof args);
 
-  memset(&args, 0, sizeof args);
   args.array = (const char**) argv;
   args.count = (u64) argc;
+
+  path = "./test.vmt";
+  ret = 1;
+
   if (!parse_flags(&args, &flags)) {
     if (args.iter != NULL)
       fprintf(stderr, "Error: Incorrect usage of `%s` flag!\n", args.iter);
@@ -146,7 +172,7 @@ int main(int argc, char **argv) {
     start = get_current_time();
     if (!tasm_assemble_to_vmt(input.value.str, output.value.str)) goto fail;
     end = get_current_time();
-    if (timer) print_elapsed_time(start, end, "Tasm");
+    if (time_tasm.value.on) print_elapsed_time(start, end, "Tasm");
     path = output.value.str;
   } else path = input.value.str;
 
@@ -155,7 +181,7 @@ int main(int argc, char **argv) {
   ret = virmat_run(&virmat);
   virmat_free(&virmat);
   end = get_current_time();
-  if (timer) print_elapsed_time(start, end, "Virmat (from virmat.c)");
+  if (time_virmat.value.on) print_elapsed_time(start, end, "Virmat");
  fail:
   return ret;
 }
@@ -165,5 +191,5 @@ VMT_DEF u64 get_current_time(void) {
 }
 
 VMT_DEF void print_elapsed_time(u64 start, u64 end, const char *subject) {
-  printf("\n%s: %f\n", subject, ((double) end - (double) start) / CLOCKS_PER_SEC);
+  printf("\n%s: %.10f\n", subject, ((double) end - (double) start) / CLOCKS_PER_SEC);
 }
