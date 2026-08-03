@@ -3,10 +3,48 @@
 #+description: Some details about this repo.
 
 * Build
-TBD
+To compile virmat itself, nothing fancy is needed. Just call whichever compiler you want, with whichever flags you want, and it should work.
+
+#+begin_src shell
+cc virmat.c -o virmat;
+#+end_src
+
+For experimentation with Virmat, however, you might want to use comp to recompile when necessary, as you modify the source code.
+
+#+begin_src shell
+cc comp.c -o comp
+#+end_src
+
+Once you have comp compiled, you can use it to compile the project as you modify it, with convenient flags for various purposes, which can, of course, be modified if you need that.
+
+#+begin_src shell
+./comp
+#+end_src
 
 * How to Use
-TBD
+** Virmat
+You can simply call Virmat and run it with whichever flag you want. However, some flags may be mandatory.
+
+*** Flags
+- `-i <str>` or `--input <str>`: input file for Virmat or for Tasm. This flag is mandatory.
+- `-o <str>` or `--output <str>`: output file for Tasm or input file for Virmat. Currently, due to lack of separation between Tasm and Virmat, this flag is used for assembling and running the bytecode immediately afterwards.
+- `-tt` or `--time-tasm`: time the assembler (Tasm).
+- `-tv` or `--time-virmat`: time the virtual machine (Virmat).
+- `-h` or `--help`: present help information about flags.
+
+** Comp
+You can simply call Comp and run it with whichever flag you want. Currently, no flag is mandatory.
+
+*** Flags
+- `-f` or `--fast`: use optimization when compiling [-O3 flag].
+- `-rb` or `--rebuild`: force Comp to rebuild itself.
+- `-nrb` or `--no-rebuild`: force Comp to NOT rebuild itself.
+- `-rbr` or `--rebuild-rest`: force Comp to rebuild the project. Due to the project currently only consists of Virmat, with Tasm as simply one of its code paths, this flag simply forces Comp to rebuild Virmat.
+- `-g` or `--debug`: compile with debug information [-g or --ggdb flag].
+- `-a` or `--analyze`: enable static analysis during compilation [-fanalyzer].
+- `-sm` or `--sanitize-memory`: enable a memory sanitizer [-fsanitize=address].
+- `-p` or `--profile`: run Virmat and profile it with valgrind to fix bugs and improve it.
+- `-h` or `--help`: present help information about flags.
 
 * About Virmat
 Virmat is an attempt at a slightly fancy virtual machine.
