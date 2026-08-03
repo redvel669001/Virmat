@@ -80,7 +80,6 @@ enum {
   FLAG_ANALYZE,
   FLAG_SANITIZE_MEMORY,
   FLAG_PROFILE,
-  FLAG_TEST,
   FLAG_HELP,
   FLAGS_COUNT
 };
@@ -173,17 +172,6 @@ Flag profile = {
   {0},                                                       /* default_value */
 };
 
-Flag test = {
-  "-t",                                                      /* name_short    */
-  "--test",                                                  /* name_long     */
-  "run some examples to verify `tare` working as intended.", /* description   */
-  FLAG_TYPE_BOOL,                                            /* type          */
-  false,                                                     /* parsed        */
-  {0},                                                       /* pad           */
-  {0},                                                       /* value         */
-  {0},                                                       /* default_value */
-};
-
 Flag help = {
   "-h",                                                      /* name_short    */
   "--help",                                                  /* name_long     */
@@ -204,7 +192,6 @@ Flag *flag_array[FLAGS_COUNT] = {
   &analyze,
   &sanitize_memory,
   &profile,
-  &test,
   &help,
 };
 
